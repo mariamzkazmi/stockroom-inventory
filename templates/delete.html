@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete Product | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="panel product-form">
+    <h1>Delete {{ item.name }}?</h1>
+    <p>This permanently removes SKU <strong>{{ item.sku }}</strong> from the current inventory. Previous creation records remain in the submissions table.</p>
+    <p>Consider marking a product inactive if you want to retain its stock record.</p>
+    <form action="{{ url_for('delete_product', sku=item.sku) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="actions"><button class="danger" type="submit">Confirm Delete</button><a class="button secondary" href="{{ url_for('product_detail', sku=item.sku) }}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

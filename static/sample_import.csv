@@ -1,0 +1,3 @@
+sku,name,category,quantity,price,status,description,reorder_point,target_stock
+DEMO101,Index Cards,Stationery,12,3.49,active,Pack of 100 index cards,10,40
+DEMO102,Stapler,Accessories,4,9.99,active,Desktop stapler,5,25

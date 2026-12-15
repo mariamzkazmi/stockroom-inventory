@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Product | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">PRODUCT MANAGEMENT</p><h1>{{ 'Edit Product' if editing else 'Add Product' }}</h1><p>Set product information, stock quantities and replenishment thresholds.</p></div>
+    <img src="{{ url_for('static', filename='images/add-product.png') }}" alt="Clipboard and inventory box">
+</section>
+<form class="panel product-form" action="{{ url_for('edit_product', sku=item.sku) if editing else url_for('submit') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if error %}<p class="message error" role="alert">{{ error }}</p>{% endif %}
+    <div class="field-grid">
+        <div><label for="sku">SKU (Product ID)</label><input id="sku" name="sku" type="text" maxlength="30" value="{{ item.get('sku', '') }}" {% if editing %}readonly{% endif %} required><small class="muted">Unique; cannot be changed after creation.</small></div>
+        <div><label for="name">Product name</label><input id="name" name="name" type="text" maxlength="100" value="{{ item.get('name', '') }}" required></div>
+        <div><label for="category">Category</label><input id="category" name="category" type="text" maxlength="60" list="categories" value="{{ item.get('category', '') }}" required>
+            <datalist id="categories"><option>Stationery</option><option>Accessories</option><option>Paper Products</option><option>Other</option></datalist></div>
+        <div><label for="price">Unit price ($)</label><input id="price" name="price" type="number" min="0" max="1000000" step="0.01" value="{{ item.get('price', '') }}" required></div>
+        <div><label for="quantity">Quantity on hand</label><input id="quantity" name="quantity" type="number" min="0" max="1000000" step="1" value="{{ item.get('quantity', '') }}" required></div>
+        <div><label for="status">Product status</label><select id="status" name="status"><option value="active" {% if item.get('status') == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if item.get('status') == 'inactive' %}selected{% endif %}>Inactive</option></select></div>
+        <div><label for="reorder_point">Reorder point</label><input id="reorder_point" name="reorder_point" type="number" min="0" max="999999" step="1" value="{{ item.get('reorder_point', 10) }}" required><small class="muted">Alert at or below this quantity.</small></div>
+        <div><label for="target_stock">Target stock</label><input id="target_stock" name="target_stock" type="number" min="1" max="1000000" step="1" value="{{ item.get('target_stock', 50) }}" required><small class="muted">Must be greater than reorder point.</small></div>
+    </div>
+    <label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="500">{{ item.get('description') or '' }}</textarea>
+    <div class="actions"><button type="submit">{{ 'Save Changes' if editing else 'Submit Product' }}</button><a class="button secondary" href="{{ url_for('product_detail', sku=item.sku) if editing else url_for('products') }}">Cancel</a></div>
+</form>
+{% endblock %}

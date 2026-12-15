@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Inventory | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">PRODUCT CATALOG</p><h1>Inventory</h1><p>Search by SKU, name, category or description. Select a product for its full details.</p></div>
+    <img src="{{ url_for('static', filename='images/products.png') }}" alt="Office supply illustrations">
+</section>
+<section class="panel">
+    <form class="toolbar" action="{{ url_for('products') }}" method="GET">
+        <div class="search"><label for="search">Search inventory</label><input id="search" name="search" type="search" maxlength="100" value="{{ keyword }}" placeholder="Try notebook"></div>
+        <div><label for="stock">Stock filter</label><select id="stock" name="stock">
+            {% for value, label in [('all','All products'),('low','Low or out of stock'),('out','Out of stock'),('inactive','Inactive')] %}
+                <option value="{{ value }}" {% if stock == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></div>
+        <button type="submit">Search</button><a class="button secondary" href="{{ url_for('products') }}">Clear</a>
+    </form>
+    <div class="toolbar"><p>{{ items|length }} product(s) found{% if keyword %} for “{{ keyword }}”{% endif %}</p>
+        <div class="actions"><a class="button secondary" href="{{ url_for('export_products') }}">Export all CSV</a>
+        {% if can_edit %}<a class="button secondary" href="{{ url_for('import_products') }}">Import CSV</a><a class="button" href="{{ url_for('form') }}">Add Product</a>{% endif %}</div>
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Qty</th><th>Unit price</th><th>Status</th>{% if can_edit %}<th>Actions</th>{% endif %}</tr></thead>
+        <tbody>{% for item in items %}<tr>
+            <td>{{ item.sku }}</td><td><a href="{{ url_for('product_detail', sku=item.sku) }}">{{ item.name }}</a></td><td>{{ item.category }}</td><td>{{ item.quantity }}</td><td>${{ '%.2f'|format(item.price) }}</td>
+            <td><span class="status {{ stock_status(item)|lower|replace(' ', '-') }}">{{ stock_status(item) }}</span></td>
+            {% if can_edit %}<td><a href="{{ url_for('edit_product', sku=item.sku) }}">Edit</a> · <a class="danger-link" href="{{ url_for('delete_product', sku=item.sku) }}">Delete</a></td>{% endif %}
+        </tr>{% else %}<tr><td colspan="{{ 7 if can_edit else 6 }}">No matching products found.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

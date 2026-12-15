@@ -1,0 +1,30 @@
+# Secrets and local databases
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+backups/
+exports/
+# Python and IDE
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+.DS_Store
+# Local recordings and coursework
+*.mp4
+*.mov
+*.zip
+*.docx
+*.csv
+!static/sample_import.csv

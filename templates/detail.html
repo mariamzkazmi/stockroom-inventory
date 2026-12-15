@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">PRODUCT · {{ item.sku }}</p><h1>{{ item.name }}</h1><p>{{ item.category }}</p></div><img src="{{ url_for('static', filename='images/products.png') }}" alt="Office supply illustrations"></section>
+<section class="panel">
+    <span class="status {{ stock_status(item)|lower|replace(' ', '-') }}">{{ stock_status(item) }}</span>
+    <p>{{ item.description or 'No description provided.' }}</p>
+    <dl class="details-grid">
+        <div><dt>Quantity on hand</dt><dd>{{ item.quantity }}</dd></div><div><dt>Unit price</dt><dd>${{ '%.2f'|format(item.price) }}</dd></div>
+        <div><dt>Reorder point</dt><dd>{{ item.reorder_point }}</dd></div><div><dt>Target stock</dt><dd>{{ item.target_stock }}</dd></div>
+        <div><dt>Recommended reorder units</dt><dd>{{ reorder_quantity(item) }}</dd></div><div><dt>Product status</dt><dd>{{ item.status|capitalize }}</dd></div>
+    </dl>
+    <div class="actions"><a class="button secondary" href="{{ url_for('products') }}">Back to Inventory</a>{% if can_edit %}<a class="button" href="{{ url_for('edit_product', sku=item.sku) }}">Edit Product</a><a class="button danger" href="{{ url_for('delete_product', sku=item.sku) }}">Delete Product</a>{% endif %}</div>
+</section>
+{% endblock %}

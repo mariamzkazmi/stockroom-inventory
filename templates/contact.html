@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}About | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ABOUT THE PROJECT</p><h1>About Stockroom</h1><p>Independent portfolio project for a fictional office supply retailer.</p></div><img src="{{ url_for('static', filename='images/warehouse.png') }}" alt="Warehouse shelves"></section>
+<section class="panel"><h2>Purpose</h2><p>Stockroom centralizes inventory information, reduces manual recordkeeping and supports replenishment decisions. It is built with Python, Flask, SQLite, Jinja and CSS.</p><h2>Demo data</h2><p>All inventory examples are fictional. The public demo is intended for browsing; product changes and CSV imports are available when running the project locally with editing enabled.</p><a class="button" href="{{ url_for('dashboard') }}">Explore Dashboard</a></section>
+{% endblock %}

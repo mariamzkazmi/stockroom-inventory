@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Import CSV | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">BULK INVENTORY MANAGEMENT</p><h1>Import products</h1><p>Add multiple products from a UTF-8 CSV file.</p></div><img src="{{ url_for('static', filename='images/add-product.png') }}" alt="Clipboard and inventory box"></section>
+<section class="panel product-form">
+    {% if error %}<p class="message error" role="alert">{{ error }}</p>{% endif %}
+    <h2>File requirements</h2>
+    <p>Use the following column headers. Each row needs a unique SKU that is not already in the database. An invalid row cancels the entire import; no products are overwritten.</p>
+    <pre>{{ fields|join(',') }}</pre>
+    <p>Maximum: 1,000 products and a request smaller than 1 MiB. Status must be active or inactive.</p>
+    <p><a href="{{ url_for('static', filename='sample_import.csv') }}" download>Download sample CSV</a></p>
+    <form action="{{ url_for('import_products') }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="file">Choose CSV file</label><input id="file" name="file" type="file" accept=".csv,text/csv" required>
+        <div class="actions"><button type="submit">Import Products</button><a class="button secondary" href="{{ url_for('products') }}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

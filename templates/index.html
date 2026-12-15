@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Home | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">INVENTORY MANAGEMENT SYSTEM</p>
+        <h1>Welcome to Stockroom Inventory</h1>
+        <p>A centralized inventory management application for a fictional small office supply retailer.</p>
+        <p>Monitor stock, identify shortages and make informed purchasing decisions from a single workspace.</p>
+        <a class="button" href="{{ url_for('dashboard') }}">View Dashboard</a>
+        <a class="button secondary" href="{{ url_for('products') }}">Browse Inventory</a>
+    </div>
+    <img src="{{ url_for('static', filename='images/warehouse.png') }}" alt="Illustration of organized warehouse shelves">
+</section>
+<h2>Manage inventory with confidence</h2>
+<div class="cards">
+    <article><h3>Inventory management</h3><p>Search products, view their details, and manage stock records in the local editing mode.</p></article>
+    <article><h3>Stock visibility</h3><p>Review inventory KPIs, stock distribution and category-level quantities.</p></article>
+    <article><h3>Reorder planning</h3><p>Identify low-stock products automatically and calculate suggested replenishment quantities.</p></article>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Stockroom Inventory{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">STOCK INTELLIGENCE</p><h1>Inventory dashboard</h1><p>Live metrics calculated from the current inventory. Units and value include active products only.</p></div>
+    <img src="{{ url_for('static', filename='images/warehouse.png') }}" alt="Warehouse shelves">
+</section>
+<div class="kpi-grid">
+    <article class="kpi"><span>Total SKUs</span><strong>{{ stats.total_products }}</strong><small>{{ stats.active_products }} active</small></article>
+    <article class="kpi"><span>Active units</span><strong>{{ '{:,}'.format(stats.total_units) }}</strong><small>Units on hand</small></article>
+    <article class="kpi"><span>Active stock value</span><strong>${{ '{:,.2f}'.format(stats.inventory_value) }}</strong><small>Quantity × unit price</small></article>
+    <article class="kpi"><span>Low stock</span><strong>{{ stats.low_stock }}</strong><small>Excludes out-of-stock</small></article>
+    <article class="kpi"><span>Out of stock</span><strong>{{ stats.out_of_stock }}</strong><small>Active SKUs with zero units</small></article>
+    <article class="kpi"><span>Suggested reorder</span><strong>{{ '{:,}'.format(stats.reorder_units) }}</strong><small>Units across alerts</small></article>
+</div>
+<div class="chart-grid">
+    <section class="panel">
+        <h2>Units by category</h2><p class="muted">Active products · units on hand</p>
+        {% for category, units in stats.categories %}
+            <div class="chart-row"><div><span>{{ category }}</span><strong>{{ units }}</strong></div>
+                <progress value="{{ units }}" max="{{ stats.category_max }}" aria-label="{{ category }}: {{ units }} units"></progress>
+            </div>
+        {% else %}<p>No active inventory.</p>{% endfor %}
+    </section>
+    <section class="panel">
+        <h2>Stock status distribution</h2><p class="muted">Number of SKUs by status</p>
+        {% for status, count in stats.statuses.items() %}
+            <div class="chart-row"><div><span>{{ status }}</span><strong>{{ count }}</strong></div>
+                <progress class="{{ status|lower|replace(' ', '-') }}" value="{{ count }}" max="{{ stats.status_max }}" aria-label="{{ status }}: {{ count }} products"></progress>
+            </div>
+        {% endfor %}
+    </section>
+</div>
+<section class="panel">
+    <div class="toolbar"><div><h2>Low-stock alerts &amp; reorder recommendations</h2><p class="muted">An active item alerts when its quantity is at or below its reorder point. Suggested units = target stock − current quantity.</p></div>
+        <a class="button secondary" href="{{ url_for('products', stock='low') }}">View at-risk inventory</a></div>
+    {% if stats.alerts %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Stock status</th><th>On hand</th><th>Reorder point</th><th>Target</th><th>Order units</th></tr></thead>
+        <tbody>{% for item in stats.alerts %}<tr>
+            <td><a href="{{ url_for('product_detail', sku=item.sku) }}">{{ item.name }}</a><small class="sku">{{ item.sku }}</small></td>
+            <td><span class="status {{ item.stock_status|lower|replace(' ', '-') }}">{{ item.stock_status }}</span></td>
+            <td>{{ item.quantity }}</td><td>{{ item.reorder_point }}</td><td>{{ item.target_stock }}</td><td><strong>{{ item.recommended }}</strong></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="message success">No active products need replenishment right now.</p>{% endif %}
+    <p class="muted">Recommendations are quantity-based planning suggestions, not purchase orders or demand forecasts.</p>
+</section>
+{% endblock %}
